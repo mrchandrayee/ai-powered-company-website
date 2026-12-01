@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{Activity,ArrowDownRight,ArrowLeft,ArrowRight,ArrowUpRight,Bell,Blocks,BrainCircuit,BriefcaseBusiness,Check,CheckCircle2,ChevronDown,ChevronRight,CircleDot,Clock3,Command,Compass,Filter,GitBranch,Globe2,Layers3,LayoutDashboard,Mail,MessageSquare,MoreHorizontal,Network,Pause,Play,Plus,Search,Send,Settings,ShieldCheck,Sparkles,Target,Users,Wallet,Workflow,Zap,Database,FileText,ChartNoAxesCombined,Headset,ShoppingBag,Code2}from'lucide-react';
+import{Activity,ArrowDownRight,ArrowLeft,ArrowRight,ArrowUpRight,Bell,Blocks,BrainCircuit,BriefcaseBusiness,Check,CheckCircle2,ChevronDown,ChevronRight,CircleDot,Clock3,Command,Compass,Filter,GitBranch,Globe2,Layers3,LayoutDashboard,Mail,MessageSquare,MoreHorizontal,Network,Pause,Play,Plus,Search,Send,Settings,ShieldCheck,Sparkles,Target,Users,Wallet,Workflow,Zap,Database,FileText,ChartNoAxesCombined,Headset,ShoppingBag,Code2,Sun,Moon}from'lucide-react';
 import'./style.css';
 const departments=[
 {name:'Executive',color:'#d7ff57',icon:BrainCircuit,roles:['The Brain · AI CEO','AI COO','AI CTO','AI Chief of Staff','Strategy Planner','KPI Monitor','Decision Analyst','Weekly Goals Setter']},
@@ -27,6 +27,8 @@ const seedTasks=[
 {agent:'Competitor Watch',dept:'Intelligence',title:'Refresh competitor movement brief',detail:'8 sources · 2 new signals',state:'Completed',time:'18m'}
 ];
 function App(){
+ const [dark,setDark]=useState(true);
+ React.useEffect(()=>{document.documentElement.classList.toggle('light',!dark);},[dark]);
  const [page,setPage]=useState('Overview'),[dept,setDept]=useState('All'),[query,setQuery]=useState(''),[agent,setAgent]=useState(null),[tasks,setTasks]=useState(seedTasks),[running,setRunning]=useState(true),[count,setCount]=useState('137'),[toast,setToast]=useState(''),[done,setDone]=useState([]),[showAll,setShowAll]=useState(false);
  const notify=s=>{setToast(s);setTimeout(()=>setToast(''),2600)};
  const visibleAgents=useMemo(()=>{
@@ -54,7 +56,7 @@ function App(){
    <div className="sidebar-foot"><div className="online"></div><div><b>Demo environment online</b><small>Local simulation · No APIs connected</small></div></div>
   </aside>
   <main className="main">
-   <header><div className="breadcrumb">Company workspace <ChevronRight size={14}/><b>{agent?'Agent detail':page}</b></div><div className="head-actions"><span className="system-state"><i/> {running?'ORCHESTRATOR LIVE':'ORCHESTRATOR PAUSED'}</span><button className="head-icon" onClick={()=>notify('No new notifications')}><Bell size={17}/></button><div className="profile">U</div></div></header>
+   <header><div className="breadcrumb">Company workspace <ChevronRight size={14}/><b>{agent?'Agent detail':page}</b></div><div className="head-actions"><span className="system-state"><i/> {running?'ORCHESTRATOR LIVE':'ORCHESTRATOR PAUSED'}</span><button className="head-icon" title={dark?'Switch to light mode':'Switch to dark mode'} onClick={()=>setDark(d=>!d)}>{dark?<Sun size={16}/>:<Moon size={16}/>}</button><button className="head-icon" onClick={()=>notify('No new notifications')}><Bell size={17}/></button><div className="profile">U</div></div></header>
    {page==='Overview'&&!agent&&<><section className="hero"><div className="hero-copy"><div className="eyebrow"><span/> ONE HUMAN. MANY SPECIALISTS.</div><h1>Your company.<br/><em>Powered by agents.</em></h1><p>One command centre to explore, understand and orchestrate every specialist agent across your business.</p><div className="hero-actions"><button className="primary" onClick={()=>{setPage('All agents');setDept('All')}}>Explore all agents <ArrowUpRight size={16}/></button><button className="secondary" onClick={()=>setPage('Agent network')}>View agent network <Network size={15}/></button></div></div><div className="hero-visual"><div className="ring ring1"></div><div className="ring ring2"></div><div className="ring ring3"></div><div className="brain"><BrainCircuit size={35}/><b>THE BRAIN</b><small>AI ORCHESTRATOR</small></div>{departments.slice(1,7).map((d,i)=><div className={'sat s'+i} style={{'--c':d.color}}><d.icon size={16}/></div>)}</div></section>
    <section className="metrics"><div><span>AGENT CATALOGUE</span><b>{count}<small> / {allAgents.length}</small></b><i>Choose a source-video preset</i></div><div><span>DEPARTMENTS</span><b>{departments.length}</b><i>Specialist teams</i></div><div><span>ACTIVE RUNS</span><b>{tasks.filter(t=>t.state==='Running').length+12}</b><i>Simulated in this demo</i></div><div><span>NEEDS YOUR REVIEW</span><b>04</b><i>Human approval queue</i></div></section>
    <section className="catalogue-head"><div><div className="eyebrow">THE COMPANY MAP</div><h2>Choose your company scale</h2><p>Switch between agent catalogue sizes. Every view uses the same unified workspace.</p></div><div className="scale-picker"><label>CATALOGUE SIZE</label><select value={count} onChange={e=>setCount(e.target.value)}>{['36','47','48','53','56','128','137'].map(v=><option value={v}>{v} agents</option>)}</select></div></section>
