@@ -397,6 +397,99 @@ This architecture supports growth from a focused single-department deployment to
 
 ---
 
+---
+
+## Central Integration Management
+
+The dashboard includes an **Integrations** control-plane screen for demonstrating shared provider connections across the 130-agent catalogue.
+
+### Included in the frontend demo
+
+- Provider registry grouped by AI models, Sales & CRM, Communication, Marketing, Automation, and Infrastructure.
+- Shared provider connection model: one provider connection can be granted to multiple authorised agents.
+- Agent-to-integration permission matrix with per-agent allow-lists.
+- Usage and estimated-cost dashboard, clearly labelled as sample/demo metrics.
+- Sanitised sample request/error log and provider health view.
+- Human approval policy controls for email, WhatsApp, calls, publishing, advertising, payments, and business-record changes.
+- Credential fields are masked and are not persisted by this static frontend.
+
+### Current implementation boundary
+
+This repository remains a static React/Vite GitHub Pages application. The integration screen is a **UI demonstration only**. No external provider is authenticated, no real API request is sent, no API secret is stored, and usage/cost/log values are illustrative. A "DEMO" state must not be interpreted as a live connection.
+
+Production execution requires a backend integration service. Do not put provider secrets in React state, browser storage, Git, or client-side environment variables. Store encrypted credentials in a backend secret store, and have agents call provider adapters through a permission-enforcing server-side tool registry.
+
+### Recommended backend contract
+
+Suggested database entities:
+
+- `integration_providers` — provider metadata, category, supported capabilities.
+- `integration_connections` — tenant/workspace scoped shared connections and connection status.
+- `integration_credentials` — encrypted secret references only; never plaintext secrets.
+- `integration_capabilities` — provider capabilities, model/endpoint metadata and limits.
+- `agent_integration_permissions` — explicit agent-to-connection grants.
+- `integration_usage_logs` — request counts, token usage, latency, status and timestamps.
+- `integration_error_logs` — redacted provider errors and retry metadata.
+- `integration_cost_records` — actual provider cost or clearly marked estimates.
+- `action_approval_requests` — human review state for external/high-impact actions.
+- `integration_audit_logs` — actor, agent, action, outcome and trace identifiers.
+
+Recommended server-side API boundaries:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/integrations/providers` | Provider catalogue and capabilities |
+| `GET /api/integrations/connections` | Workspace connections with secrets omitted |
+| `POST /api/integrations/connections` | Create/update a connection via secret-manager reference |
+| `POST /api/integrations/connections/:id/test` | Server-side connection test |
+| `GET /api/integrations/connections/:id/usage` | Usage, cost, latency and error summary |
+| `PUT /api/agents/:id/integrations` | Update explicit agent grants |
+| `POST /api/tools/:provider/:capability` | Execute an authorised capability through an adapter |
+| `GET /api/approvals` | Pending human approvals |
+| `POST /api/approvals/:id/decision` | Approve/reject an action with an audit record |
+
+Every tool execution must re-check tenant, agent, capability and user permissions on the server. Sensitive actions must be blocked until the configured approval is recorded. Use request validation, server-side rate limits, timeouts, bounded retries, idempotency keys where supported, webhook signature verification, and secret redaction.
+
+### Suggested environment template
+
+Create a backend-only `.env.example` with placeholder names (never real keys):
+
+```dotenv
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+GOOGLE_GEMINI_API_KEY=
+GROQ_API_KEY=
+APOLLO_API_KEY=
+HUNTER_API_KEY=
+HUBSPOT_ACCESS_TOKEN=
+GMAIL_CLIENT_ID=
+GMAIL_CLIENT_SECRET=
+SENDGRID_API_KEY=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+META_ACCESS_TOKEN=
+GOOGLE_ADS_DEVELOPER_TOKEN=
+DATABASE_URL=
+REDIS_URL=
+SECRET_MANAGER_REFERENCE=
+```
+
+Do not add real credentials to this repository. Optional providers must remain optional so the app can start without every integration configured.
+
+### Production readiness checklist
+
+- [ ] Backend registry and database migrations
+- [ ] Encrypted secret-manager integration and rotation
+- [ ] Provider adapters and server-side connection tests
+- [ ] Tenant and agent permission enforcement on every tool call
+- [ ] Provider fallback, timeout, retry and rate-limit handling
+- [ ] Actual token/usage/cost metering with source and currency
+- [ ] Redacted logs, audit trail and webhook verification
+- [ ] Human approval gates, including idempotent action execution
+- [ ] Integration and security tests
+- [ ] Deployment, monitoring and incident runbooks
+
+
 ## About IAPFSAI Technologies
 
 IAPFSAI Technologies designs and develops custom AI agents, agentic workflows, SaaS platforms, business dashboards, API integrations, and cloud-ready software systems.
